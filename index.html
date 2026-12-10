@@ -94,8 +94,11 @@ function render(){
   if (res){
     const lm = res.faceLandmarks && res.faceLandmarks[0];
     if (lm){
-      const L = P(lm, 33, W, H), R = P(lm, 263, W, H), B = P(lm, 168, W, H), N = P(lm, 1, W, H);
-      const eL = P(lm, 234, W, H), eR = P(lm, 454, W, H);
+      let L = P(lm, 33, W, H), R = P(lm, 263, W, H), N = P(lm, 1, W, H);
+      let eL = P(lm, 234, W, H), eR = P(lm, 454, W, H);
+      // always treat the point on the left of the screen as "left", so the glasses never flip
+      if (L.x > R.x) [L, R] = [R, L];
+      if (eL.x > eR.x) [eL, eR] = [eR, eL];
       const dx = R.x - L.x, dy = R.y - L.y;
       const faceW = Math.hypot(eR.x - eL.x, eR.y - eL.y);
       const t = { x: (L.x + R.x) / 2, y: (L.y + R.y) / 2, w: faceW * 0.98, a: Math.atan2(dy, dx), yaw: ((N.x - eL.x) / ((eR.x - eL.x) || 1)) - .5, eL, eR };
