@@ -183,19 +183,22 @@ function drawFrame(c, W, H){
   const tcol = model === 'dark' ? 'rgba(60,64,70,.9)' : '#111';
   c.lineCap = 'round'; c.strokeStyle = tcol; c.lineWidth = Math.max(3, S.w * .02);
   const ca = Math.cos(S.a), sa = Math.sin(S.a);
-  const hx = (u, v) => S.x + (u*ca - v*sa) * S.w, hy = (u, v) => S.y + (u*sa + v*ca) * S.w;
-  if (S.yaw > .06){ c.beginPath(); c.moveTo(hx(-.49,-.06), hy(-.49,-.06)); c.lineTo(S.eL.x, S.eL.y - S.w*.02); c.stroke(); }
-  if (S.yaw < -.06){ c.beginPath(); c.moveTo(hx(.49,-.06), hy(.49,-.06)); c.lineTo(S.eR.x, S.eR.y - S.w*.02); c.stroke(); }
+  // haste: aparece do lado que está mais virado para a câmera, da dobradiça até a orelha
+  const hinge = (d) => [S.bx + d * ca + .2 * S.w * .06 * sa, S.by + d * sa - .2 * S.w * .06 * ca];
+  if (S.rw > S.lw * 1.18){ const [x, y] = hinge(S.rw * .97); c.beginPath(); c.moveTo(x, y); c.lineTo(S.eR.x, S.eR.y - S.w * .02); c.stroke(); }
+  if (S.lw > S.rw * 1.18){ const [x, y] = hinge(-S.lw * .97); c.beginPath(); c.moveTo(x, y); c.lineTo(S.eL.x, S.eL.y - S.w * .02); c.stroke(); }
   const im = IMG[model];
   if (!im.complete || !im.naturalWidth) return;
+  // perspectiva: cada metade do óculos acompanha o seu lado do rosto
+  const iw = im.naturalWidth, ih = im.naturalHeight;
+  const W0 = S.w, h = W0 * ih / iw;            // altura não encolhe quando vira
+  const lw = Math.max(W0 * .18, S.lw), rw = Math.max(W0 * .18, S.rw);
   c.save();
-  c.translate(S.x, S.y - S.w * .012);
+  c.translate(S.bx, S.by);
   c.rotate(S.a);
-  c.scale(1 - Math.min(.35, Math.abs(S.yaw) * .9), 1);
-  c.translate(-S.yaw * .25 * S.w, 0);
-  const w = S.w, h = w * im.naturalHeight / im.naturalWidth;
   c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 4; c.shadowOffsetY = 2;
-  c.drawImage(im, -w / 2, -h / 2, w, h);
+  c.drawImage(im, 0, 0, iw / 2, ih, -lw, -h / 2, lw, h);
+  c.drawImage(im, iw / 2, 0, iw / 2, ih, 0, -h / 2, rw, h);
   c.restore();
 }
 
@@ -206,12 +209,21 @@ function render(){
     const res = landmarker.detectForVideo(vid, performance.now());
     const lm = res.faceLandmarks && res.faceLandmarks[0];
     if (lm){
-      let L = P(lm, 33, W, H), R = P(lm, 263, W, H), N = P(lm, 1, W, H);
+      let L = P(lm, 33, W, H), R = P(lm, 263, W, H), N = P(lm, 1, W, H), B = P(lm, 168, W, H);
       let eL = P(lm, 234, W, H), eR = P(lm, 454, W, H);
       if (L.x > R.x) [L, R] = [R, L];          // nunca deixa o óculos virar
       if (eL.x > eR.x) [eL, eR] = [eR, eL];
       const faceW = Math.hypot(eR.x - eL.x, eR.y - eL.y);
-      const t = { x: (L.x + R.x) / 2, y: (L.y + R.y) / 2, w: faceW * 0.98, a: Math.atan2(R.y - L.y, R.x - L.x),
+      const a = Math.atan2(R.y - L.y, R.x - L.x), ux = Math.cos(a), uy = Math.sin(a);
+      const mx = (L.x + R.x) / 2, my = (L.y + R.y) / 2;
+      const proj = p => (p.x - B.x) * ux + (p.y - B.y) * uy;   // distância ao longo da linha dos olhos
+      const lEdge = -proj(eL), rEdge = proj(eR);                 // da ponte até cada lado do rosto
+      // ponte do óculos: ponto entre os olhos trazido para a linha dos olhos, um pouco acima
+      const perp = (B.x - mx) * -uy + (B.y - my) * ux;           // distância da ponte até a linha dos olhos
+      const up = faceW * .012;
+      const t = { x: mx, y: my, w: faceW * 0.98, a,
+                  bx: B.x + uy * perp + uy * up, by: B.y - ux * perp - ux * up,
+                  lw: lEdge * 0.98, rw: rEdge * 0.98,
                   yaw: ((N.x - eL.x) / ((eR.x - eL.x) || 1)) - .5, eL, eR };
       S = S ? lerp(S, t, .45) : t; missing = 0;
     } else if (++missing > 6) S = null;
