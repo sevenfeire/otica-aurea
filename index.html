@@ -22,7 +22,7 @@ header span{opacity:.8;font-size:14px}
 #panel{position:fixed;left:0;right:0;bottom:0;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(#0000,#000d 30%);display:grid;gap:10px}
 .models{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px;width:100%;margin:0 auto}
 .m{appearance:none;border:2px solid #ffffff33;background:#ffffff1a;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;border-radius:16px;padding:10px 8px 8px;font:inherit;font-weight:700;display:grid;justify-items:center;gap:4px;cursor:pointer;min-height:44px}
-.m svg{width:100%;max-width:150px;height:46px}
+.m img{width:100%;max-width:150px;height:46px;object-fit:contain;filter:drop-shadow(0 1px 1px #0006)}
 .m small{font-weight:500;opacity:.8;font-size:13px}
 .m[aria-pressed=true]{border-color:var(--gold);background:#d4a73c33}
 .cta{display:block;max-width:520px;width:100%;margin:0 auto;text-align:center;background:var(--green);color:#fff;text-decoration:none;font-weight:800;font-size:17px;padding:14px;border-radius:14px}
@@ -32,7 +32,7 @@ header span{opacity:.8;font-size:14px}
 #start h1{font-size:34px;line-height:1.05;font-weight:800}
 #start h1 em{font-style:normal;color:var(--gold)}
 #start p{opacity:.85}
-#start svg{width:260px;height:90px}
+#start .hero{width:280px;max-width:80vw}
 #go{appearance:none;border:0;background:var(--gold);color:var(--ink);font:inherit;font-weight:800;font-size:18px;padding:16px 28px;border-radius:14px;cursor:pointer;min-width:240px}
 #go:disabled{opacity:.6}
 #err{color:#ffb4a8;font-size:14px;display:none}
@@ -40,7 +40,7 @@ header span{opacity:.8;font-size:14px}
 </head>
 <body>
 <div id="start"><div class="box">
-  <svg viewBox="0 0 260 90" aria-hidden="true"><use href="#g-dark"/></svg>
+  <img class="hero" src="escurinho.png" alt="">
   <h1>Experimente o <em>Óculos 2V</em> no seu rosto</h1>
   <p>Abra a câmera, escolha o clarinho ou o escurinho e veja como fica em você.</p>
   <button id="go">Abrir câmera</button>
@@ -53,29 +53,13 @@ header span{opacity:.8;font-size:14px}
 <div id="hint">Posicione o rosto na câmera</div>
 <div id="panel">
   <div class="models">
-    <button class="m" data-k="clear" aria-pressed="true"><svg viewBox="0 0 260 90"><use href="#g-clear"/></svg>Clarinho<small>Leitura e dia a dia em casa</small></button>
-    <button class="m" data-k="dark" aria-pressed="false"><svg viewBox="0 0 260 90"><use href="#g-dark"/></svg>Escurinho<small>Elegante para sair</small></button>
+    <button class="m" data-k="clear" aria-pressed="true"><img src="clarinho.png" alt="">Clarinho<small>Leitura e dia a dia em casa</small></button>
+    <button class="m" data-k="dark" aria-pressed="false"><img src="escurinho.png" alt="">Escurinho<small>Elegante para sair</small></button>
   </div>
   <a class="cta" id="cta" href="#" target="_blank" rel="noopener">Quero o clarinho 👉 WhatsApp</a>
   <div class="note">Frete grátis · Você só paga quando o motoboy entregar</div>
 </div>
 
-<svg width="0" height="0" style="position:absolute">
-  <defs>
-    <linearGradient id="lg-dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2d33" stop-opacity=".85"/><stop offset="1" stop-color="#5b6068" stop-opacity=".55"/></linearGradient>
-    <g id="g-dark">
-      <path d="M18 22h100c2 0 4 2 3 5l-6 32c-1 10-9 17-19 17H46c-12 0-21-8-23-19L16 27c-1-3 0-5 2-5zM142 22h100c2 0 3 2 2 5l-7 30c-2 11-11 19-23 19h-24c-10 0-18-7-19-17l-6-32c-1-3 1-5 3-5z" fill="url(#lg-dark)"/>
-      <path d="M10 22h110M140 22h110M120 22q10-6 20 0" stroke="#4a4f57" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <path d="M8 18h10v12H8zM242 18h10v12h-10z" fill="#2b2e33"/>
-    </g>
-    <g id="g-clear">
-      <path d="M18 22h100c2 0 4 2 3 5l-6 32c-1 10-9 17-19 17H46c-12 0-21-8-23-19L16 27c-1-3 0-5 2-5zM142 22h100c2 0 3 2 2 5l-7 30c-2 11-11 19-23 19h-24c-10 0-18-7-19-17l-6-32c-1-3 1-5 3-5z" fill="#ffffff22" stroke="#ffffffcc" stroke-width="2"/>
-      <path d="M116 26q14-8 28 0" stroke="#d4a73c" stroke-width="6" fill="none" stroke-linecap="round"/>
-      <path d="M6 24h16v8H6zM238 24h16v8h-16z" fill="#d4a73c"/>
-      <path d="M2 28h6M252 28h6" stroke="#111" stroke-width="6" stroke-linecap="round"/>
-    </g>
-  </defs>
-</svg>
 
 <script type="module">
 {
@@ -96,59 +80,9 @@ function setModel(k){
 document.querySelectorAll('.m').forEach(b => b.addEventListener('click', () => setModel(b.dataset.k)));
 setModel('clear');
 
-// ---------- glasses drawing (unit: frame width = 1, origin at bridge, y down) ----------
-function lensPath(c, s){ // s = +1 right lens, -1 left
-  const x0 = .05*s, x1 = .47*s, top = -.11, bot = .13;
-  c.beginPath();
-  c.moveTo(x0, top);
-  c.lineTo(x1, top);
-  c.bezierCurveTo(x1+.012*s, top+.02, x1+.004*s, bot-.07, x1-.03*s, bot-.015);
-  c.bezierCurveTo(x1-.07*s, bot+.01, x0+.09*s, bot+.012, x0+.04*s, bot-.01);
-  c.bezierCurveTo(x0+.005*s, bot-.04, x0-.006*s, top+.05, x0, top);
-  c.closePath();
-}
-function drawGlasses(c, k){
-  for (const s of [-1, 1]){
-    lensPath(c, s);
-    if (k === 'dark'){
-      const g = c.createLinearGradient(0, -.11, 0, .12);
-      g.addColorStop(0, 'rgba(40,44,52,.62)'); g.addColorStop(1, 'rgba(110,116,128,.30)');
-      c.fillStyle = g; c.fill();
-      c.lineWidth = .004; c.strokeStyle = 'rgba(20,20,24,.7)'; c.stroke();
-    } else {
-      c.fillStyle = 'rgba(235,245,255,.10)'; c.fill();
-      c.lineWidth = .008; c.strokeStyle = 'rgba(255,255,255,.9)'; c.stroke();
-      c.lineWidth = .002; c.strokeStyle = 'rgba(120,140,160,.6)'; c.stroke();
-    }
-    // glare
-    c.save(); lensPath(c, s); c.clip();
-    const gl = c.createLinearGradient(.1*s, -.11, .3*s, .1);
-    gl.addColorStop(0, 'rgba(255,255,255,0)'); gl.addColorStop(.45, 'rgba(255,255,255,.18)'); gl.addColorStop(.55, 'rgba(255,255,255,0)');
-    c.fillStyle = gl; c.fillRect(-.6, -.2, 1.2, .4); c.restore();
-  }
-  c.lineCap = 'round';
-  if (k === 'dark'){
-    // half-rim top bar + bridge + hinges
-    c.strokeStyle = '#44484f'; c.lineWidth = .028;
-    for (const s of [-1,1]){ c.beginPath(); c.moveTo(.05*s, -.108); c.lineTo(.49*s, -.108); c.stroke(); }
-    c.strokeStyle = '#6b7079'; c.lineWidth = .008;
-    for (const s of [-1,1]){ c.beginPath(); c.moveTo(.06*s, -.118); c.lineTo(.48*s, -.118); c.stroke(); }
-    c.strokeStyle = '#44484f'; c.lineWidth = .02;
-    c.beginPath(); c.moveTo(-.05, -.1); c.quadraticCurveTo(0, -.135, .05, -.1); c.stroke();
-    c.fillStyle = '#2b2e33';
-    for (const s of [-1,1]) c.fillRect(s > 0 ? .478 : -.508, -.125, .03, .045);
-  } else {
-    // rimless: gold bridge, nose pads, gold hinges
-    c.strokeStyle = '#d4a73c'; c.lineWidth = .02;
-    c.beginPath(); c.moveTo(-.055, -.085); c.quadraticCurveTo(0, -.125, .055, -.085); c.stroke();
-    c.strokeStyle = '#f3d98a'; c.lineWidth = .006;
-    c.beginPath(); c.moveTo(-.05, -.092); c.quadraticCurveTo(0, -.128, .05, -.092); c.stroke();
-    c.fillStyle = '#d4a73c';
-    for (const s of [-1,1]) c.fillRect(s > 0 ? .455 : -.505, -.095, .05, .028);
-    c.fillStyle = 'rgba(255,255,255,.35)';
-    for (const s of [-1,1]){ c.beginPath(); c.ellipse(.045*s, .0, .012, .022, 0, 0, Math.PI*2); c.fill(); }
-  }
-}
+// ---------- glasses images ----------
+const IMG = {};
+for (const k of ['clear','dark']){ const im = new Image(); im.src = k === 'clear' ? 'clarinho.png' : 'escurinho.png'; IMG[k] = im; }
 
 // ---------- tracking ----------
 const P = (lm, i, W, H) => ({x: (1 - lm[i].x) * W, y: lm[i].y * H, z: lm[i].z * W});
@@ -164,27 +98,31 @@ function render(){
       const eL = P(lm, 234, W, H), eR = P(lm, 454, W, H);
       const dx = R.x - L.x, dy = R.y - L.y;
       const faceW = Math.hypot(eR.x - eL.x, eR.y - eL.y);
-      const t = { x: B.x, y: B.y, w: faceW * 0.93, a: Math.atan2(dy, dx), yaw: ((N.x - eL.x) / ((eR.x - eL.x) || 1)) - .5, eL, eR };
+      const t = { x: (L.x + R.x) / 2, y: (L.y + R.y) / 2, w: faceW * 0.98, a: Math.atan2(dy, dx), yaw: ((N.x - eL.x) / ((eR.x - eL.x) || 1)) - .5, eL, eR };
       S = S ? lerp(S, t, .45) : t;
       hint.style.display = 'none';
     } else { S = null; hint.style.display = 'block'; }
   }
   if (S){
     // temples (to the ears) drawn first so the frame sits on top
-    const tcol = model === 'dark' ? '#33363c' : '#111';
+    const tcol = model === 'dark' ? 'rgba(60,64,70,.9)' : '#111';
     ctx.lineCap = 'round'; ctx.strokeStyle = tcol; ctx.lineWidth = Math.max(3, S.w * .02);
     const ca = Math.cos(S.a), sa = Math.sin(S.a);
     const hx = (u, v) => S.x + (u*ca - v*sa) * S.w, hy = (u, v) => S.y + (u*sa + v*ca) * S.w;
-    if (S.yaw > .06){ ctx.beginPath(); ctx.moveTo(hx(-.49,-.09), hy(-.49,-.09)); ctx.lineTo(S.eL.x, S.eL.y - S.w*.02); ctx.stroke(); }
-    if (S.yaw < -.06){ ctx.beginPath(); ctx.moveTo(hx(.49,-.09), hy(.49,-.09)); ctx.lineTo(S.eR.x, S.eR.y - S.w*.02); ctx.stroke(); }
-    ctx.save();
-    ctx.translate(S.x, S.y + S.w * .05);
-    ctx.rotate(S.a);
-    ctx.scale(S.w * (1 - Math.min(.35, Math.abs(S.yaw) * .9)), S.w);
-    ctx.translate(-S.yaw * .25, 0);
-    ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 2;
-    drawGlasses(ctx, model);
-    ctx.restore();
+    if (S.yaw > .06){ ctx.beginPath(); ctx.moveTo(hx(-.49,-.06), hy(-.49,-.06)); ctx.lineTo(S.eL.x, S.eL.y - S.w*.02); ctx.stroke(); }
+    if (S.yaw < -.06){ ctx.beginPath(); ctx.moveTo(hx(.49,-.06), hy(.49,-.06)); ctx.lineTo(S.eR.x, S.eR.y - S.w*.02); ctx.stroke(); }
+    const im = IMG[model];
+    if (im.complete && im.naturalWidth){
+      ctx.save();
+      ctx.translate(S.x, S.y - S.w * .012);
+      ctx.rotate(S.a);
+      ctx.scale(1 - Math.min(.35, Math.abs(S.yaw) * .9), 1);
+      ctx.translate(-S.yaw * .25 * S.w, 0);
+      const w = S.w, h = w * im.naturalHeight / im.naturalWidth;
+      ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 2;
+      ctx.drawImage(im, -w / 2, -h / 2, w, h);
+      ctx.restore();
+    }
   }
   requestAnimationFrame(render);
 }
@@ -224,7 +162,7 @@ function drawCover(){
   const vw = vid.videoWidth, vh = vid.videoHeight, W = innerWidth, H = innerHeight;
   const s = Math.max(W / vw, H / vh);
   cv.style.width = vw * s + 'px'; cv.style.height = vh * s + 'px';
-  cv.style.position = 'absolute'; cv.style.left = (W - vw * s) / 2 + 'px'; cv.style.top = (H - vh * s) / 2 + 'px';
+  cv.style.position = 'absolute'; cv.style.left = (W - vw * s) / 2 + 'px'; cv.style.top = (H - vh * s) * (vh * s > H ? .2 : .5) + 'px';
   const r = Math.min(devicePixelRatio || 1, 2);
   cv.width = Math.round(vw * s * r); cv.height = Math.round(vh * s * r);
 }
